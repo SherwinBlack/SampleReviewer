@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muscle Physiology & Biomechanics Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #764ba2;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .progress-bar {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .progress {
+            width: 100%;
+            height: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background: #e8f5e8;
+            border-color: #4caf50;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-label {
+            font-weight: bold;
+            margin-right: 15px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .nav-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .results {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(#4caf50 0deg, #4caf50 var(--score-deg), #e0e0e0 var(--score-deg), #e0e0e0 360deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .score-inner {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .score-percentage {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4caf50;
+        }
+
+        .score-text {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .performance-message {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .performance-excellent { color: #4caf50; }
+        .performance-good { color: #2196f3; }
+        .performance-fair { color: #ff9800; }
+        .performance-poor { color: #f44336; }
+
+        .restart-button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .restart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .question-card {
+                padding: 20px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Muscle Physiology & Biomechanics</h1>
+            <p>Test your knowledge with 70 comprehensive questions</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Question 1 of 70</div>
+        </div>
+
+        <div id="questionContainer">
+            <!-- Questions will be dynamically generated here -->
+        </div>
+
+        <div class="navigation">
+            <button class="nav-button" id="prevButton" onclick="previousQuestion()" disabled>Previous</button>
+            <button class="nav-button" id="nextButton" onclick="nextQuestion()">Next</button>
+        </div>
+
+        <div class="results" id="results">
+            <h2>Quiz Complete!</h2>
+            <div class="score-circle" id="scoreCircle">
+                <div class="score-inner">
+                    <div class="score-percentage" id="scorePercentage">0%</div>
+                    <div class="score-text">Score</div>
+                </div>
+            </div>
+            <div class="performance-message" id="performanceMessage"></div>
+            <p id="scoreDetails"></p>
+            <button class="restart-button" onclick="restartQuiz()">Take Quiz Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "These muscle fiber types are fatigue resistant",
+                options: ["Slow oxidative", "Fast glycolytic", "Fast oxidative glycolytic", "Slow oxidative glycolytic"],
+                correct: 0,
+                explanation: "Slow oxidative fibers (Type I) are highly fatigue resistant due to their high oxidative capacity and efficient aerobic metabolism."
+            },
+            {
+                question: "The following describes the muscle spindle:",
+                options: ["i, ii", "ii, iii, iv", "iv, v", "iv only"],
+                correct: 2,
+                explanation: "Muscle spindles detect muscle length and rate of change (iv) and are responsible for involuntary movements and posture (v).",
+                details: "i. Encapsulated sensory receptor aligned parallel to muscle fibers that prevents excessive tension\nii. Conveys to CNS the degree of tension of the muscle\niii. Stimulated by the tension produced by small bundle of muscle fibers\niv. Detects muscle length and rate of change in muscle strength\nv. Responsible for involuntary movements and posture"
+            },
+            {
+                question: "The interaction between actin and myosin filaments during contraction is brought to stop because of",
+                options: ["Ionization of the cell", "Depolarization of the cell membrane", "Sodium pump reversal", "Decrease concentration of intracellular calcium ions"],
+                correct: 3,
+                explanation: "Muscle contraction stops when calcium concentration decreases, causing troponin-tropomyosin complex to block myosin binding sites on actin."
+            },
+            {
+                question: "A shunt muscle",
+                options: ["Is exemplified by the biceps and brachialis", "Generate very little force", "Will usually have a long lever arm like the brachioradialis", "Is chiefly rotatory in its effect on moving bone"],
+                correct: 2,
+                explanation: "Shunt muscles typically have long lever arms and provide stability while allowing movement, like the brachioradialis."
+            },
+            {
+                question: "Efferent fibers of the muscle spindle come from these",
+                options: ["All of these", "Gamma motor neuron", "Alpha motor neuron", "Extrafusal muscle"],
+                correct: 1,
+                explanation: "Gamma motor neurons provide efferent innervation to the intrafusal muscle fibers within the muscle spindle."
+            },
+            {
+                question: "Type of nerve fiber that has the fastest conduction",
+                options: ["Large myelinated axons", "Small unmyelinated axons", "Small myelinated axons", "Large unmyelinated axons"],
+                correct: 0,
+                explanation: "Large myelinated axons have the fastest conduction velocity due to their large diameter and myelin sheath allowing saltatory conduction."
+            },
+            {
+                question: "This is a movement in the transverse plane",
+                options: ["Circumduction", "Lateral flexion", "Abduction", "External rotation"],
+                correct: 3,
+                explanation: "External rotation occurs around a vertical axis in the transverse (horizontal) plane."
+            },
+            {
+                question: "The movement of Ca²⁺ ions across the membrane is mainly by",
+                options: ["Active transport", "Facilitated diffusion", "Passive diffusion", "Osmosis"],
+                correct: 0,
+                explanation: "Calcium movement across membranes requires energy (ATP) and occurs via active transport mechanisms like calcium pumps."
+            },
+            {
+                question: "True of the closed pack position, except",
+                options: ["Joint surfaces fully congruent", "Joint compression present", "Ligaments and joint capsule maximally tight", "Ideal joint position during assessment of structures around joint"],
+                correct: 3,
+                explanation: "Closed pack position is NOT ideal for assessment - it's when joint surfaces are maximally congruent and ligaments are tightest, making assessment difficult."
+            },
+            {
+                question: "What is the resting membrane potential in nerve?",
+                options: ["-70 mV", "-90 mV", "-80 mV", "-60 mV"],
+                correct: 0,
+                explanation: "The resting membrane potential of nerve cells is typically around -70 mV due to the sodium-potassium pump and selective permeability."
+            },
+            {
+                question: "The most abundant cation found inside living cells is",
+                options: ["Potassium", "Sodium", "Chloride", "Calcium"],
+                correct: 0,
+                explanation: "Potassium (K+) is the most abundant intracellular cation, maintained by the Na+/K+ pump."
+            },
+            {
+                question: "Repolarization is initiated by",
+                options: ["Sodium influx", "Calcium influx", "Potassium efflux", "Sodium efflux"],
+                correct: 2,
+                explanation: "Repolarization occurs when potassium channels open and K+ flows out of the cell, making the membrane potential more negative."
+            },
+            {
+                question: "The following describes the loose packed position of joints except:",
+                options: ["Hip: 30° flexion, 30° abduction, slight lateral flexion", "Talocrural joint: 10° PF, midway between inversion/eversion", "Radiocarpal joint: neutral with slight ulnar deviation", "Glenohumeral joint: 55° horizontal adduction, 30° abduction"],
+                correct: 3,
+                explanation: "The glenohumeral joint's loose packed position is typically described differently - this combination would create more tension than a loose packed position."
+            },
+            {
+                question: "A person's grip is weaker if wrist is flexed because of",
+                options: ["Passive insufficiency of finger extensors & active insufficiency of finger flexors", "Passive insufficiency of finger flexors & extensors", "Active insufficiency of finger flexors & extensors", "Passive insufficiency of long flexors & active insufficiency of finger extensors"],
+                correct: 0,
+                explanation: "With wrist flexion, finger extensors are passively shortened (passive insufficiency) and finger flexors cannot generate optimal force (active insufficiency)."
+            },
+            {
+                question: "Cellular property of neurons enabling them to receive & transmit information",
+                options: ["Facilitation", "Accommodation", "Summation", "Excitability"],
+                correct: 3,
+                explanation: "Excitability is the fundamental property that allows neurons to respond to stimuli and transmit electrical signals."
+            },
+            {
+                question: "During muscle contraction, they slide toward each other",
+                options: ["A band", "H zone", "Actin", "Myosin"],
+                correct: 2,
+                explanation: "During contraction, actin filaments slide toward each other (and toward the center of the sarcomere) via the sliding filament mechanism."
+            },
+            {
+                question: "In contrast to axons, dendrites are typically",
+                options: ["Thinner", "Receive more synaptic contacts", "Produce one or more synaptic end-feet", "Longer"],
+                correct: 1,
+                explanation: "Dendrites are specialized to receive synaptic inputs and typically have many more synaptic contacts than axons."
+            },
+            {
+                question: "A facet oriented in the sagittal plane allows what motion",
+                options: ["Gliding", "Flexion-extension", "Lateral flexion", "Rotation"],
+                correct: 1,
+                explanation: "Facets oriented in the sagittal plane allow movement in that plane, which is flexion and extension."
+            },
+            {
+                question: "The plane of progression during ambulation",
+                options: ["Horizontal plane", "Frontal plane", "The sagittal plane", "Vertical plane"],
+                correct: 2,
+                explanation: "During normal walking, the primary direction of movement is forward/backward, which occurs in the sagittal plane."
+            },
+            {
+                question: "In lowering yourself to a chair from standing, the quadriceps are doing",
+                options: ["Isometric contraction", "Eccentric contraction", "Positive work", "Concentric contraction"],
+                correct: 1,
+                explanation: "The quadriceps lengthen while contracting to control the descent, which is an eccentric contraction."
+            },
+            {
+                question: "Synergist of finger flexors",
+                options: ["Ulnar deviators", "Wrist extensors", "Wrist flexors", "Radial deviators"],
+                correct: 1,
+                explanation: "Wrist extensors act as synergists to finger flexors by stabilizing the wrist in extension to optimize finger flexor function."
+            },
+            {
+                question: "When the rate of movement is constant, this contraction occurs",
+                options: ["Eccentric", "Isokinetic", "Concentric", "Isometric"],
+                correct: 1,
+                explanation: "Isokinetic contractions maintain a constant rate of movement throughout the range of motion."
+            },
+            {
+                question: "The swaying of arms when walking occurs around the axis",
+                options: ["Anteroposterior", "Vertical", "Sagittal", "Frontal"],
+                correct: 3,
+                explanation: "Arm swaying during walking occurs around a frontal (coronal) axis, creating movement in the sagittal plane."
+            },
+            {
+                question: "This class of lever is found in most open chain motions of extremities",
+                options: ["Third", "Second", "Fourth", "First"],
+                correct: 0,
+                explanation: "Third-class levers (effort between fulcrum and load) are most common in the body, favoring speed and range of motion."
+            },
+            {
+                question: "The most stable position of the hip",
+                options: ["Externally rotated", "Internally rotated", "Adducted", "Abducted"],
+                correct: 3,
+                explanation: "Hip abduction provides the most stable position by engaging the strongest hip muscles and optimal joint mechanics."
+            },
+            {
+                question: "Not a part of the muscle spindle",
+                options: ["Annulo-spiral ending", "Intrafusal fibers", "Extrafusal fibers", "Flower-spray ending"],
+                correct: 2,
+                explanation: "Extrafusal fibers are the regular muscle fibers outside the spindle; intrafusal fibers are the specialized fibers within the spindle."
+            },
+            {
+                question: "Heat receptor",
+                options: ["Krause end bulbs", "Ruffini's end organ", "Pacinian corpuscles", "Merkel's disc"],
+                correct: 1,
+                explanation: "Ruffini's end organs are thermoreceptors that respond to heat and warmth."
+            },
+            {
+                question: "Highest tension generated in which muscle contraction",
+                options: ["Slow lengthening", "Fast shortening", "Slow shortening", "Fast lengthening"],
+                correct: 3,
+                explanation: "Fast lengthening (eccentric) contractions can generate the highest tension due to both active contraction and passive resistance."
+            },
+            {
+                question: "NOT found in the I-band",
+                options: ["Meromyosin", "Actin", "Troponin", "Tropomyosin"],
+                correct: 0,
+                explanation: "Meromyosin (part of myosin) is not found in the I-band, which contains only thin filaments (actin, troponin, tropomyosin)."
+            },
+            {
+                question: "Arthrokinematically, these motions can occur between two surfaces",
+                options: ["All of these", "Sliding/gliding", "Spinning", "Rolling/rocking"],
+                correct: 0,
+                explanation: "All three types of arthrokinematic motion (sliding/gliding, spinning, and rolling/rocking) can occur between joint surfaces."
+            },
+            {
+                question: "Compared to a nerve action potential, a muscle action potential has",
+                options: ["A shorter duration", "A more negative resting membrane potential", "A slower conduction velocity", "A lower overshoot"],
+                correct: 1,
+                explanation: "Muscle cells have a more negative resting membrane potential (around -90mV) compared to nerve cells (-70mV)."
+            },
+            {
+                question: "Muscle that contracts to eliminate undesired movement of prime mover is",
+                options: ["Antagonist", "Prime mover", "Synergist", "Fixator"],
+                correct: 2,
+                explanation: "Synergists contract to eliminate unwanted movements and assist the prime mover in producing desired motion."
+            },
+            {
+                question: "The trapezius and serratus anterior",
+                options: ["Act synergistically in abduction", "Act as synergists in upward rotation and antagonists in downward rotation", "Act as synergists in retraction and antagonists in upward rotation", "Act as synergists in upward rotation and antagonists in depression"],
+                correct: 1,
+                explanation: "Both muscles work together for upward rotation of the scapula but oppose each other in downward rotation."
+            },
+            {
+                question: "This contraction stabilizes joints with no change in angle",
+                options: ["Eccentric", "Concentric", "Isometric", "Isokinetic"],
+                correct: 2,
+                explanation: "Isometric contractions maintain muscle tension without changing joint angle, providing stability."
+            },
+            {
+                question: "Movement in transverse plane",
+                options: ["Circumduction", "Lateral flexion", "Abduction", "External rotation"],
+                correct: 3,
+                explanation: "External rotation occurs around a vertical axis in the transverse (horizontal) plane."
+            },
+            {
+                question: "The forces at the pelvis in bilateral stance is an example of",
+                options: ["Second class lever", "Fourth class lever", "First class lever", "Third class lever"],
+                correct: 0,
+                explanation: "In bilateral stance, the pelvis acts as a second-class lever with the load (body weight) between the fulcrum and effort."
+            },
+            {
+                question: "Connective tissue covering a muscle fiber",
+                options: ["Epimysium", "Sarcolemma", "Endomysium", "Perimysium"],
+                correct: 2,
+                explanation: "Endomysium is the connective tissue that surrounds individual muscle fibers."
+            },
+            {
+                question: "COG of extended upper extremity is approximately",
+                options: ["At elbow joint", "Just above the elbow joint", "At mid-humerus", "Just below the elbow joint"],
+                correct: 1,
+                explanation: "The center of gravity of the extended upper extremity is located just above the elbow joint."
+            },
+            {
+                question: "Increase in resting membrane potential, making it more negative",
+                options: ["Depolarization", "None of these", "Variable conductance", "Hyperpolarization"],
+                correct: 3,
+                explanation: "Hyperpolarization occurs when the membrane potential becomes more negative than the resting potential."
+            },
+            {
+                question: "Perpendicular distance from pivot to line of action of weight",
+                options: ["Lever arm", "Mechanical advantage", "Force arm", "Weight arm"],
+                correct: 3,
+                explanation: "The weight arm (or resistance arm) is the perpendicular distance from the fulcrum to the line of action of the resistance/weight."
+            },
+            {
+                question: "Combination of four primary movements (flex, abd, ext, add)",
+                options: ["Circumduction", "Lateral rotation (transverse plane)", "Medial rotation (coronal plane)", "Adduction (frontal plane)"],
+                correct: 0,
+                explanation: "Circumduction combines flexion, abduction, extension, and adduction in a circular motion."
+            },
+            {
+                question: "Closed Kinematic Chain statement that is FALSE",
+                options: ["Stair climbing is alternating closed-chain motion", "The distal segment of the chain moves in space", "All segments required to move together", "The distal segment is fixed and proximal parts move"],
+                correct: 1,
+                explanation: "In a closed kinematic chain, the distal segment is fixed (not moving in space) and the proximal segments move."
+            },
+            {
+                question: "Shape of articulating surfaces of biaxial joints",
+                options: ["Plane or saddle", "Condyloid or ellipsoid", "Pivot or condyloid", "Ball-and-socket"],
+                correct: 1,
+                explanation: "Biaxial joints typically have condyloid (ellipsoid) surfaces that allow movement in two planes."
+            },
+            {
+                question: "Fibrous joint connecting two bones with minimal movement",
+                options: ["Syndesmosis", "Cartilaginous", "None of these", "Synovial"],
+                correct: 0,
+                explanation: "Syndesmosis is a fibrous joint where bones are connected by ligaments, allowing minimal movement."
+            },
+            {
+                question: "Lever with effort between fulcrum & weight",
+                options: ["Does not exist", "First class lever", "Second class lever", "Third class lever"],
+                correct: 3,
+                explanation: "Third-class levers have the effort (force) applied between the fulcrum and the resistance (weight)."
+            },
+            {
+                question: "Characteristics of type IIA fibers, EXCEPT",
+                options: ["High frequency discharge motor units", "High threshold for activation and slow twitch contraction", "Cytological properties between type I & IIB", "Relatively fatigue resistant"],
+                correct: 1,
+                explanation: "Type IIA fibers have fast twitch contraction, not slow twitch. They are fast-twitch oxidative fibers."
+            },
+            {
+                question: "Matrix where myofibrils are suspended",
+                options: ["Sarcoplasm", "Z disk", "Sarcolemma", "A band"],
+                correct: 0,
+                explanation: "Sarcoplasm is the cytoplasm of muscle cells where myofibrils are suspended."
+            },
+            {
+                question: "In an open-packed position, EXCEPT",
+                options: ["Ligamentous/capsular structures slack", "Increased joint friction allow spinning and sliding", "Joint surfaces may distract mm", "Ovoid joint surfaces incongruent"],
+                correct: 1,
+                explanation: "Open-packed positions have DECREASED friction, not increased friction, which allows for easier spinning and sliding."
+            },
+            {
+                question: "Neurotransmitter synthesized by mitochondria at motor end plate",
+                options: ["Myosin", "Actin", "Acetylcholine", "Troponin"],
+                correct: 2,
+                explanation: "Acetylcholine is the neurotransmitter released at the motor end plate to stimulate muscle contraction."
+            },
+            {
+                question: "Third-class levers in the body are",
+                options: ["All of these", "Work at mechanical advantage", "Levers that operate at mechanical disadvantage but favor speed", "Levers of stability & speed"],
+                correct: 2,
+                explanation: "Third-class levers work at mechanical disadvantage (effort arm shorter than resistance arm) but favor speed and range of motion."
+            },
+            {
+                question: "Rotation around vertical axis occurs in this plane",
+                options: ["Horizontal plane", "Sagittal plane", "None of these", "Frontal plane"],
+                correct: 0,
+                explanation: "Rotation around a vertical axis occurs in the horizontal (transverse) plane."
+            },
+            {
+                question: "Resting cell membrane is",
+                options: ["More permeable to K⁺ than Na⁺", "More permeable to Na⁺ than K⁺", "Not permeable to Na⁺ and K⁺", "Equally permeable to Na⁺ and K⁺"],
+                correct: 0,
+                explanation: "At rest, cell membranes are much more permeable to potassium than sodium, which helps maintain the resting potential."
+            },
+            {
+                question: "Muscle achieves greatest torque in elongated position & torque ↓ as shortens",
+                options: ["First true, second false", "First false, second true", "Both false", "Both statements are true"],
+                correct: 3,
+                explanation: "Both statements are true: muscles generate greatest torque when lengthened due to optimal actin-myosin overlap and favorable length-tension relationship."
+            },
+            {
+                question: "Event NOT part of excitation-contraction coupling",
+                options: ["Calcium initiates muscle contraction", "AP transmitted to all fibrils via T-tubule", "AP triggers Ca²⁺ release from SR", "Norepinephrine is released into myoneural junction"],
+                correct: 3,
+                explanation: "Acetylcholine (not norepinephrine) is released at the neuromuscular junction. Norepinephrine is used in the sympathetic nervous system."
+            },
+            {
+                question: "Decrease in resting membrane potential, making it more positive",
+                options: ["Variable conductance", "Depolarization", "Hyperpolarization", "None of these"],
+                correct: 1,
+                explanation: "Depolarization occurs when the membrane potential becomes less negative (more positive) than the resting potential."
+            },
+            {
+                question: "Force created by brachioradialis muscle at elbow is which lever",
+                options: ["First class lever", "Second class lever", "Third class lever", "Fourth class lever"],
+                correct: 1,
+                explanation: "The brachioradialis acts as a second-class lever at the elbow with the load between the fulcrum and effort."
+            },
+            {
+                question: "Muscle fiber type with large diameter",
+                options: ["Slow oxidative", "Fast glycolytic", "Fast oxidative glycolytic", "Slow oxidative glycolytic"],
+                correct: 1,
+                explanation: "Fast glycolytic (Type IIB) fibers have the largest diameter and are designed for high-power, short-duration activities."
+            },
+            {
+                question: "When all body parts move same direction with equal velocity",
+                options: ["Translatory motion", "Rotary motion", "Parallel motion", "Angular motion"],
+                correct: 0,
+                explanation: "Translatory (linear) motion occurs when all parts of an object move in the same direction at the same velocity."
+            },
+            {
+                question: "Muscle contraction strength gradation accomplished by, EXCEPT",
+                options: ["Motor neurons with greatest innervation ratio are activated initially", "Increasing frequency of stimulation", "Recruiting more motor units", "Initially activating few muscle fibers"],
+                correct: 0,
+                explanation: "Motor neurons with the SMALLEST innervation ratio (fine control) are activated first, not the greatest."
+            },
+            {
+                question: "Example of this class lever at atlanto-occipital joint",
+                options: ["Second", "Fourth", "Third", "First"],
+                correct: 3,
+                explanation: "The atlanto-occipital joint acts as a first-class lever with the fulcrum between the effort (neck muscles) and resistance (head weight)."
+            },
+            {
+                question: "Type I muscle fibers: i. Fatigue resistant ii. Slow twitch iii. High capillary density iv. Low capillary density v. Fatigues easily",
+                options: ["i, ii, iv", "ii, iv, v", "i, ii, iii", "i, ii"],
+                correct: 2,
+                explanation: "Type I fibers are fatigue resistant (i), slow twitch (ii), and have high capillary density (iii) for sustained aerobic activity."
+            },
+            {
+                question: "Fast twitch fibers differ from slow twitch fibers, EXCEPT",
+                options: ["More capillaries per mass in slow twitch", "Fast twitch fibers are organized for endurance", "Fast twitch achieve double maximal power", "Fast twitch twice in diameter"],
+                correct: 1,
+                explanation: "Fast twitch fibers are organized for POWER, not endurance. Slow twitch fibers are organized for endurance."
+            },
+            {
+                question: "The A band contains",
+                options: ["Actin", "Myosin", "Actin and myosin", "None of these"],
+                correct: 2,
+                explanation: "The A band contains both actin and myosin filaments in the overlap region, plus myosin in the H zone."
+            },
+            {
+                question: "Events required in actin-myosin linkage to produce contraction",
+                options: ["None of these", "Chemical reaction for energy", "Both of these", "Specific stimulus only"],
+                correct: 2,
+                explanation: "Both a specific stimulus (calcium binding) and chemical reactions (ATP hydrolysis) are required for muscle contraction."
+            },
+            {
+                question: "Troponin C has strong affinity for",
+                options: ["Calcium", "Tropomyosin", "Sodium", "Actin"],
+                correct: 0,
+                explanation: "Troponin C is the calcium-binding subunit of troponin that has high affinity for calcium ions."
+            },
+            {
+                question: "Fibers responsible for slow pain",
+                options: ["A delta fibers", "A gamma fibers", "C fibers", "A beta fibers"],
+                correct: 2,
+                explanation: "C fibers are unmyelinated and conduct slow, dull, burning pain sensations."
+            },
+            {
+                question: "Part of muscle fiber that doesn't change during contraction",
+                options: ["H zone", "A zone", "A band", "H band"],
+                correct: 2,
+                explanation: "The A band maintains constant length during contraction as it represents the length of myosin filaments."
+            },
+            {
+                question: "Type of contraction when elbow flexors lower glass from mouth to table",
+                options: ["Eccentric", "Concentric", "Isometric", "Isotonic"],
+                correct: 0,
+                explanation: "The elbow flexors lengthen while contracting to control the lowering motion, which is an eccentric contraction."
+            },
+            {
+                question: "When there is equal passage of ions across membrane, polarity is",
+                options: ["Depolarization", "Repolarization", "Hyperpolarization", "Resting membrane potential"],
+                correct: 3,
+                explanation: "When ion flow is balanced, the membrane maintains its resting potential with stable polarity."
+            },
+            {
+                question: "The H-zone contains",
+                options: ["Z-disc", "Myosin", "Actin", "None of these"],
+                correct: 1,
+                explanation: "The H-zone contains only myosin filaments (thick filaments) with no actin overlap."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+        let quizCompleted = false;
+
+        function initializeQuiz() {
+            renderQuestion();
+            updateProgress();
+            updateNavigation();
+        }
+
+        function renderQuestion() {
+            const container = document.getElementById('questionContainer');
+            const question = questions[currentQuestion];
+            
+            container.innerHTML = `
+                <div class="question-card active">
+                    <div class="question-number">Question ${currentQuestion + 1}</div>
+                    <div class="question-text">${question.question}</div>
+                    ${question.details ? `<div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0; font-size: 0.9em; white-space: pre-line;">${question.details}</div>` : ''}
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option" onclick="selectOption(${index})">
+                                <div class="option-label">${String.fromCharCode(65 + index)}</div>
+                                <div>${option}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                </div>
+            `;
+        }
+
+        function selectOption(selectedIndex) {
+            if (userAnswers[currentQuestion] !== undefined) return; // Already answered
+            
+            const question = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            
+            userAnswers[currentQuestion] = selectedIndex;
+            
+            // Disable all options
+            options.forEach(option => option.classList.add('disabled'));
+            
+            // Mark selected option
+            options[selectedIndex].classList.add('selected');
+            
+            // Show correct/incorrect
+            if (selectedIndex === question.correct) {
+                options[selectedIndex].classList.add('correct');
+                score++;
+                feedback.innerHTML = `
+                    <div class="feedback-icon">✅</div>
+                    <strong>Correct!</strong><br>
+                    ${question.explanation}
+                `;
+                feedback.className = 'feedback correct show';
+            } else {
+                options[selectedIndex].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+                feedback.innerHTML = `
+                    <div class="feedback-icon">❌</div>
+                    <strong>Incorrect.</strong><br>
+                    The correct answer is <strong>${String.fromCharCode(65 + question.correct)}</strong>: ${question.options[question.correct]}<br><br>
+                    <strong>Explanation:</strong> ${question.explanation}
+                `;
+                feedback.className = 'feedback incorrect show';
+            }
+            
+            updateNavigation();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+                updateProgress();
+                updateNavigation();
+            } else if (!quizCompleted) {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+                updateProgress();
+                updateNavigation();
+                
+                // If already answered, show the feedback
+                if (userAnswers[currentQuestion] !== undefined) {
+                    selectOption(userAnswers[currentQuestion]);
+                }
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+        }
+
+        function updateNavigation() {
+            const prevButton = document.getElementById('prevButton');
+            const nextButton = document.getElementById('nextButton');
+            
+            prevButton.disabled = currentQuestion === 0;
+            
+            if (currentQuestion === questions.length - 1) {
+                nextButton.textContent = 'Show Results';
+                nextButton.disabled = userAnswers[currentQuestion] === undefined;
+            } else {
+                nextButton.textContent = 'Next';
+                nextButton.disabled = userAnswers[currentQuestion] === undefined;
+            }
+        }
+
+        function showResults() {
+            quizCompleted = true;
+            const percentage = Math.round((score / questions.length) * 100);
+            const scoreDegrees = (percentage / 100) * 360;
+            
+            document.getElementById('questionContainer').style.display = 'none';
+            document.querySelector('.navigation').style.display = 'none';
+            document.querySelector('.progress-bar').style.display = 'none';
+            
+            const results = document.getElementById('results');
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scorePercentage = document.getElementById('scorePercentage');
+            const performanceMessage = document.getElementById('performanceMessage');
+            const scoreDetails = document.getElementById('scoreDetails');
+            
+            scoreCircle.style.setProperty('--score-deg', scoreDegrees + 'deg');
+            scorePercentage.textContent = percentage + '%';
+            scoreDetails.textContent = `You got ${score} out of ${questions.length} questions correct.`;
+            
+            let message, className;
+            if (percentage >= 90) {
+                message = "Excellent! Outstanding knowledge!";
+                className = "performance-excellent";
+            } else if (percentage >= 80) {
+                message = "Very Good! Well done!";
+                className = "performance-good";
+            } else if (percentage >= 70) {
+                message = "Good job! Keep studying!";
+                className = "performance-fair";
+            } else if (percentage >= 60) {
+                message = "Fair. Review the material and try again.";
+                className = "performance-fair";
+            } else {
+                message = "Needs improvement. Study more and retake the quiz.";
+                className = "performance-poor";
+            }
+            
+            performanceMessage.textContent = message;
+            performanceMessage.className = `performance-message ${className}`;
+            
+            results.classList.add('show');
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = [];
+            quizCompleted = false;
+            
+            document.getElementById('questionContainer').style.display = 'block';
+            document.querySelector('.navigation').style.display = 'flex';
+            document.querySelector('.progress-bar').style.display = 'block';
+            document.getElementById('results').classList.remove('show');
+            
+            initializeQuiz();
+        }
+
+        // Initialize quiz on page load
+        document.addEventListener('DOMContentLoaded', initializeQuiz);
+    </script>
+</body>
+</html>
